@@ -10,7 +10,7 @@
   --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#F4F6FA; --ink:#12182B; --muted:#586179; --line:#DCE1EA;
   --accent:#2447F0; --accent-ink:#FFFFFF; --accent-soft:#E3E9FF;
   --boost:#8A4B05; --boost-bg:#FDEFC8; --ok:#0B6B45; --ok-bg:#D9F2E5; --warn-bg:#EEF1F7;
-  --shadow:0 18px 50px rgba(18,24,43,.12);
+  --shadow:0 18px 50px rgba(18,24,43,.12); --veil:rgba(237,240,245,.55);
   --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -19,14 +19,14 @@
     --bg:#0A0E19; --surface:#131A2B; --surface-2:#1A2236; --ink:#E9EDF7; --muted:#9BA5BC; --line:#263049;
     --accent:#8CA0FF; --accent-ink:#0A0E19; --accent-soft:#222C52;
     --boost:#F6C45B; --boost-bg:#3A2B09; --ok:#58D99A; --ok-bg:#0F2F22; --warn-bg:#1A2236;
-    --shadow:0 18px 50px rgba(0,0,0,.45); color-scheme:dark;
+    --shadow:0 18px 50px rgba(0,0,0,.45); --veil:rgba(10,14,25,.6); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0A0E19; --surface:#131A2B; --surface-2:#1A2236; --ink:#E9EDF7; --muted:#9BA5BC; --line:#263049;
   --accent:#8CA0FF; --accent-ink:#0A0E19; --accent-soft:#222C52;
   --boost:#F6C45B; --boost-bg:#3A2B09; --ok:#58D99A; --ok-bg:#0F2F22; --warn-bg:#1A2236;
-  --shadow:0 18px 50px rgba(0,0,0,.45); color-scheme:dark;
+  --shadow:0 18px 50px rgba(0,0,0,.45); --veil:rgba(10,14,25,.6); color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -143,8 +143,26 @@ textarea.inp{min-height:88px;resize:vertical}
 .calc div{display:flex;justify-content:space-between}
 .toast{position:absolute;left:16px;right:16px;bottom:74px;background:var(--ink);color:var(--surface);border-radius:12px;padding:11px 14px;font-weight:500;z-index:8;text-align:center}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}}}
+
+.qr-btn{display:none;position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:3;width:36px;height:36px;padding:0;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;transition:color .15s,border-color .15s}
+.qr-btn:hover{color:var(--ink);border-color:var(--muted)}
+.qr-btn svg,.qr-close svg{width:20px;height:20px}
+@media (min-width:960px){.qr-btn{display:inline-flex}}
+.qr-veil{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--veil);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);cursor:pointer}
+.qr-card{--m:8;display:flex;flex-direction:column;align-items:center;gap:18px;cursor:default}
+.qr-card b{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4.2vmin,44px);letter-spacing:-.02em;line-height:1.1;text-align:center}
+.qr-card .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+.qr-card img{display:block;width:calc(var(--m)*37px);height:calc(var(--m)*37px);image-rendering:pixelated}
+.qr-card p{margin:0;font-size:13px;color:var(--muted);text-align:center}
+.qr-close{position:absolute;top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.qr-veil:not([hidden]){animation:veil .22s ease-out}.qr-veil:not([hidden]) .qr-card{animation:pop .22s ease-out}@keyframes veil{from{opacity:0}}@keyframes pop{from{transform:scale(.96)}}}
 </style>
 
+<button class="qr-btn" id="qrBtn" type="button" aria-label="Mostra il codice QR a schermo intero" aria-haspopup="dialog" title="Prova la demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.500v2.500M20.500 14.500v.01M14.500 20.500h.01M17 20.500h3.500v-2"/></svg></button>
+<div class="qr-veil" id="qrVeil" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+<button class="qr-close" id="qrClose" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="qr-card" id="qrCard"><b id="qrTitle">Prova la demo</b><div class="tile"><img alt="Codice QR della demo di Vision Teams" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACRElEQVR42u2bvW3kMBCFvzkScEgBLuBKoTpwScaV5A6kUrYAA2RogMK7gNTuOrjAyQEUhpEkvugN5v/JxE/O/oufHcc73vGOd7zjHf8vvI0TzzRrcXxb63m3Op/z4rMkqYCtgL3ry8glSBtBkiTnc0r86bF1gfwB2g20L0Xsv7+M/AEGoTmfU9v36YQGNTaDiKjO56XwWQ1yOYz8iMrOz+z+mwTdV+sCpBa1GyNmO5+z43czM1vAVoLItxfZewkCjl4+O58T+++3OHxYL63GhZzPifGM5idJUnfYXmT1rujsjxrj1fmc0779qQGpoQ3QlhpnE3y2yG7fSeNzXWBfg6BGjFSAGhE0LJdX739n9t8RfJN0uu4YZ43Blsfn2e1boBuUJD1FZQga39y+8+bfrNa99mHQXm7l89btO/N8YzcwMERdzl43NUQdqVfO57z4MwM3bE0NbdXM1hoxWw5zfrjC/hfqi/TH4kjCvVNKEvsS5PvfuevndlbNuhfRPPKv11dT51/LW1BPwaSCkT4jpHLm3/raPP/O3v/2Mpn0vRO+N0nuvzPXz2+fEeqCqLFZvhmC0B61lfvv9POr7sQliFxGfzRSb3H/vYh+UlvfD+qcX9UIcPj+l0voJ7tpdbvrslKDfbmPK53POfH1rnCukbHfr7ELO8jlcP3zZfSTh0FiLAn3t8+ofXE+r2Lfses9GCLZFOR8Xkc/aaSG5Q3I20N85fr2+fU5z2OMNKRXfXHo+/1p8eb/dzve8Y53vOMd/9/xfwFcWciJ4VP/HQAAAABJRU5ErkJggg=="></div><p>Premi Esc o tocca fuori dal codice per chiudere</p></div>
+</div>
 <div class="stage">
   <aside class="intro">
     <div class="eyebrow">Prototipo di esempio</div>
@@ -415,6 +433,20 @@ textarea.inp{min-height:88px;resize:vertical}
   var tt;function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2600)}
 
   renderChips();renderFeed();renderReq();
+})();
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('qrBtn'),veil=document.getElementById('qrVeil'),card=document.getElementById('qrCard'),close=document.getElementById('qrClose');
+  function fit(){var s=Math.min(window.innerWidth*0.86,window.innerHeight-200);card.style.setProperty('--m',Math.max(3,Math.min(24,Math.floor((s-18)/37))))}
+  function open(){fit();veil.hidden=false;close.focus()}
+  function shut(){veil.hidden=true;try{btn.focus()}catch(e){}}
+  btn.addEventListener('click',open);
+  close.addEventListener('click',shut);
+  veil.addEventListener('click',function(e){if(!card.contains(e.target)&&e.target!==close&&!close.contains(e.target))shut()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!veil.hidden)shut()});
+  window.addEventListener('resize',function(){if(!veil.hidden)fit()});
 })();
 </script>
 
